@@ -14,13 +14,14 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["ruff>=0.8", "pre-commit>=4.0"]
+ai = ["anthropic>=2.23", "mcp>=2.4"]
 
 [build-system]
 requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["config*", "pages*", "api*"]
+include = ["config*", "pages*", "api*", "failure_analysis*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -38,6 +39,7 @@ markers = [
     "regression: full coverage, run nightly",
     "ui: browser tests against SauceDemo",
     "api: HTTP tests against Restful Booker",
+    "unit: framework code tests, no browser or network",
 ]
 
 [tool.ruff]

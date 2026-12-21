@@ -2,7 +2,7 @@
   {
     "name": "Element not found / locator timeout",
     "matchedStatuses": ["broken", "failed"],
-    "messageRegex": ".*(TimeoutError|waiting for (locator|get_by)).*"
+    "messageRegex": "(playwright\\._impl\\._errors\\.)?TimeoutError.*"
   },
   {
     "name": "Backend or network error",

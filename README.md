@@ -66,6 +66,39 @@ allure serve allure-results          # needs the Allure CLI and Java
 
 Allure groups failures into categories (`allure/categories.json`): locator timeouts, backend/network errors, assertion failures and test code errors. That way you can tell a product bug from an environment problem at a glance.
 
+### Failure analysis
+
+`failure_analysis/` turns the Allure results into a short triage report: one line per failed test with its category and the error.
+
+```bash
+python -m failure_analysis.report                # rule-based, no network, no API key
+python -m failure_analysis.report --llm          # adds an LLM summary per failure
+```
+
+The category comes from the same rules as the Allure report (`allure/categories.json`), so the report and Allure always agree. That part is deterministic and needs nothing extra.
+
+The `--llm` summary is optional. It needs `pip install -e ".[ai]"` and an `ANTHROPIC_API_KEY`. Without them the report says it skipped the summaries, and everything else works the same. The model gets the test name, the category, the error and the stack trace, and answers with the likely cause, whether it looks like a product bug, a test problem or an environment issue, and what to check first. It is a hint for triage, not a verdict. It sees only the text of the failure, not the trace file or the screenshot. Each summary is one API call (default model `claude-opus-5-5`, override with `ANALYSIS_MODEL`), roughly a few cents per failure.
+
+The same functions are exposed as an MCP server, so an AI assistant can ask about recent failures:
+
+```bash
+python -m failure_analysis.mcp_server            # stdio; tools: list_recent_failures, explain_failure
+```
+
+Example client config:
+
+```json
+{
+  "mcpServers": {
+    "failure-analysis": {
+      "command": "python",
+      "args": ["-m", "failure_analysis.mcp_server"],
+      "cwd": "/path/to/playwright-qa-framework"
+    }
+  }
+}
+```
+
 ## CI
 
 - **CI** (`.github/workflows/ci.yml`), on every push and pull request: ruff lint and format check, UI smoke tests in parallel, then the API tests. Artifacts are uploaded when something fails.
@@ -95,13 +128,15 @@ config/settings.py    environment-based settings
 pages/                login, inventory, cart, checkout page objects
 tests/ui/             login, catalog and cart, checkout
 tests/api/            booking CRUD, auth, response contract
+failure_analysis/     triage report, optional LLM summary, MCP server
+tests/unit/           tests for the framework code itself
 allure/               failure categories for the report
 .github/workflows/    CI and nightly pipelines
 ```
 
 ## Roadmap
 
-- Failure analysis module: classify failures from the Allure results and traces, with an optional LLM summary, exposed as an MCP tool.
+- Feed the Playwright trace and screenshot into the failure analysis, not only the error text.
 - Attach the trace and screenshot directly to the Allure report.
 - Publish the nightly Allure report to GitHub Pages with run history.
 - The same framework in C# with Playwright for .NET and NUnit.
