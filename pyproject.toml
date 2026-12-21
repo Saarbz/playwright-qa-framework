@@ -1,0 +1,41 @@
+[project]
+name = "playwright-qa-framework"
+version = "0.1.0"
+description = "UI and API test automation framework built on Playwright and pytest"
+requires-python = ">=3.12"
+dependencies = [
+    "playwright>=1.49",
+    "pytest>=8.3",
+    "pytest-playwright>=0.6",
+    "pytest-xdist>=3.6",
+    "pytest-rerunfailures>=15.0",
+    "allure-pytest>=2.13",
+]
+
+[project.optional-dependencies]
+dev = ["ruff>=0.8", "pre-commit>=4.0"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["config*", "pages*", "api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+markers = [
+    "smoke: fast critical-path checks, run on every push",
+    "regression: full coverage, run nightly",
+    "ui: browser tests against SauceDemo",
+    "api: HTTP tests against Restful Booker",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
