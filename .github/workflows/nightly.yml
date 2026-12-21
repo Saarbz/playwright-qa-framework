@@ -69,6 +69,10 @@ jobs:
           pattern: allure-results-*
           path: allure-results
           merge-multiple: true
+      # Each job writes its own environment.properties and the merge keeps the last one,
+      # so set the browser list for the whole run here. Keep in sync with the ui matrix.
+      - name: Set report environment
+        run: sed -i 's/^Browser=.*/Browser=chromium, firefox, webkit/' allure-results/environment.properties
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
