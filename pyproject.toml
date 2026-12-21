@@ -25,7 +25,14 @@ include = ["config*", "pages*", "api*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra --strict-markers"
+addopts = """
+    -ra --strict-markers
+    --output=test-results
+    --tracing=retain-on-failure
+    --video=retain-on-failure
+    --screenshot=only-on-failure
+    --alluredir=allure-results
+"""
 markers = [
     "smoke: fast critical-path checks, run on every push",
     "regression: full coverage, run nightly",

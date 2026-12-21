@@ -1,4 +1,6 @@
+import shutil
 from collections.abc import Callable, Iterator
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import APIRequestContext, Page, Playwright
@@ -8,6 +10,28 @@ from api.models import Booking, BookingDates
 from config.settings import Settings, load_settings
 from pages.inventory_page import InventoryPage
 from pages.login_page import LoginPage
+
+ALLURE_CATEGORIES = Path(__file__).parent.parent / "allure" / "categories.json"
+
+
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    """Add failure categories and run environment to the Allure results.
+    Runs once on the controller, not on every xdist worker."""
+    config = session.config
+    results_dir = config.getoption("allure_report_dir", None)
+    if not results_dir or hasattr(config, "workerinput"):
+        return
+    results = Path(results_dir)
+    results.mkdir(parents=True, exist_ok=True)
+    shutil.copy(ALLURE_CATEGORIES, results / "categories.json")
+    settings = load_settings()
+    environment = {
+        "Browser": ",".join(config.getoption("browser") or ["chromium"]),
+        "UI.Base.URL": settings.base_url,
+        "API.Base.URL": settings.api_url,
+    }
+    lines = [f"{key}={value}" for key, value in environment.items()]
+    (results / "environment.properties").write_text("\n".join(lines) + "\n")
 
 
 @pytest.fixture(scope="session")

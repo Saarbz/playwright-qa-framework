@@ -1,0 +1,21 @@
+[
+  {
+    "name": "Element not found / locator timeout",
+    "matchedStatuses": ["broken", "failed"],
+    "messageRegex": ".*(TimeoutError|waiting for (locator|get_by)).*"
+  },
+  {
+    "name": "Backend or network error",
+    "matchedStatuses": ["broken", "failed"],
+    "messageRegex": ".*(5\\d\\d|ECONNRESET|ECONNREFUSED|net::ERR_|auth failed|create booking failed).*"
+  },
+  {
+    "name": "Assertion failure (product defect candidate)",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*(AssertionError|assert |Locator expected).*"
+  },
+  {
+    "name": "Test code error",
+    "matchedStatuses": ["broken"]
+  }
+]
