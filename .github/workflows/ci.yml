@@ -19,6 +19,8 @@ jobs:
           playwright install --with-deps chromium
       - name: Lint
         run: ruff check . && ruff format --check .
+      - name: Unit tests
+        run: pytest -m unit
       - name: UI smoke tests
         run: pytest -m "smoke and ui" -n auto
       # Restful Booker is a shared public server, so API tests run on two workers only.
